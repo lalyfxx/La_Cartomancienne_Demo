@@ -9,8 +9,8 @@ EditorBuildSettings:
     path: Assets/Scenes/Sofia/MainMenuTest.unity
     guid: 45d7c4c61f4acf54585e5beefeaf8acc
   - enabled: 1
-    path: Assets/Scenes/DEMO.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/Scenes/Proto2.unity
+    guid: b5e2613e27a05684c941c14de394cfb5
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 11e8213f1c6951b4093c4ea39fb52895, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
