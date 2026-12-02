@@ -27,8 +27,6 @@ public class CartomancienneGame : MonoBehaviour
     [Header("Journée")]
     [SerializeField] private int clientsParJour = 10;
     [SerializeField] private TMP_Text jourText;
-    [Tooltip("Le nom exact de la scène du shop.")]
-    [SerializeField] private string sceneShop = "Shop";
 
     [Header("Cartes")]
     [SerializeField] private int cartesProposees = 3;
@@ -68,8 +66,9 @@ public class CartomancienneGame : MonoBehaviour
     private int indexBourse = -1;
 
     private bool bonusEnAttente;
-    private bool finDeJourEnAttente;
     private bool partieFinie;
+
+    public bool PartieFinie => partieFinie;
 
     private void Start()
     {
@@ -122,13 +121,6 @@ public class CartomancienneGame : MonoBehaviour
         {
             bonusEnAttente = false;
             OuvrirBonus();
-            return;
-        }
-
-        if (finDeJourEnAttente)
-        {
-            finDeJourEnAttente = false;
-            SceneManager.LoadScene(sceneShop);
             return;
         }
 
@@ -355,11 +347,6 @@ public class CartomancienneGame : MonoBehaviour
             return;
         }
 
-        if (alerteText != null)
-        {
-            alerteText.text = message + Alertes();
-        }
-
         if (RunState.cartesJouees % intervalleBonus == 0)
         {
             bonusEnAttente = true;
@@ -371,8 +358,16 @@ public class CartomancienneGame : MonoBehaviour
             {
                 return;
             }
+
+            message += RunState.bilanDuJour + "\n";
         }
 
+        if (alerteText != null)
+        {
+            alerteText.text = message + Alertes();
+        }
+
+        RafraichirAffichage();
         ProchaineEtape();
     }
 
@@ -391,11 +386,11 @@ public class CartomancienneGame : MonoBehaviour
         RunState.argent -= aPayer;
         RunState.dette -= aPayer;
 
-        RunState.bilanDuJour = "<b>Fin du jour " + RunState.jour + "</b>\n"
-            + "Échéance payée : " + aPayer + " pièces.\n"
-            + "Dette restante : " + RunState.dette + " pièces.";
+        RunState.bilanDuJour = "Fin du jour " + RunState.jour + " : échéance de " + aPayer + " pièces payée.";
 
         RunState.echeance += RunState.augmentationEcheance;
+        RunState.jour++;
+        RunState.clientDuJour = 0;
         RafraichirAffichage();
 
         if (RunState.dette <= 0)
@@ -404,8 +399,15 @@ public class CartomancienneGame : MonoBehaviour
             return false;
         }
 
-        finDeJourEnAttente = true;
         return true;
+    }
+
+    public void VerifierDette()
+    {
+        if (!partieFinie && RunState.dette <= 0)
+        {
+            Victoire();
+        }
     }
 
     private void ViderClient()
@@ -624,7 +626,7 @@ public class CartomancienneGame : MonoBehaviour
         }
     }
 
-    private void RafraichirAffichage()
+    public void RafraichirAffichage()
     {
         jaugeArmee.SetValeur(Mathf.Clamp(RunState.armee, 0, valeurMax));
         jaugeReligion.SetValeur(Mathf.Clamp(RunState.religion, 0, valeurMax));
