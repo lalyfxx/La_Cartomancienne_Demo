@@ -45,9 +45,7 @@ public class CartomancienneGame : MonoBehaviour
     [Tooltip("Une question ne revient pas avant ce nombre de cartes.")]
     [SerializeField] private int antiRepetition = 20;
 
-    [Header("Bonus et bagues")]
-    [SerializeField] private int intervalleBonus = 10;
-    [SerializeField] private BoostPanel panneauBonus;
+    [Header("Bagues")]
     [SerializeField] private InventoryPanel inventaire;
     [SerializeField] private int prixCristal = 250;
     [SerializeField] private int prixTarot = 400;
@@ -65,7 +63,6 @@ public class CartomancienneGame : MonoBehaviour
     private bool cristalActif;
     private int indexBourse = -1;
 
-    private bool bonusEnAttente;
     private bool partieFinie;
 
     public bool PartieFinie => partieFinie;
@@ -114,13 +111,6 @@ public class CartomancienneGame : MonoBehaviour
     {
         if (partieFinie)
         {
-            return;
-        }
-
-        if (bonusEnAttente)
-        {
-            bonusEnAttente = false;
-            OuvrirBonus();
             return;
         }
 
@@ -256,9 +246,9 @@ public class CartomancienneGame : MonoBehaviour
             p += questionActuelle.potDeVin.malusPeuple;
         }
 
-        jaugeArmee.MontrerApercu(a, cristalActif || RunState.oeil[(int)Jauge.Armee]);
-        jaugeReligion.MontrerApercu(re, cristalActif || RunState.oeil[(int)Jauge.Religion]);
-        jaugePeuple.MontrerApercu(p, cristalActif || RunState.oeil[(int)Jauge.Peuple]);
+        jaugeArmee.MontrerApercu(a, true, cristalActif || RunState.oeil[(int)Jauge.Armee]);
+        jaugeReligion.MontrerApercu(re, true, cristalActif || RunState.oeil[(int)Jauge.Religion]);
+        jaugePeuple.MontrerApercu(p, true, cristalActif || RunState.oeil[(int)Jauge.Peuple]);
 
         string texte = "<b>" + GameDatabase.NomsCartes[index] + "</b> · " + r.texte;
         if (estBourse)
@@ -345,11 +335,6 @@ public class CartomancienneGame : MonoBehaviour
         if (VerifierJauges())
         {
             return;
-        }
-
-        if (RunState.cartesJouees % intervalleBonus == 0)
-        {
-            bonusEnAttente = true;
         }
 
         if (RunState.clientDuJour >= clientsParJour)
@@ -514,92 +499,6 @@ public class CartomancienneGame : MonoBehaviour
         finTexteText.text = texte + "\n\nJours tenus : " + RunState.jour + "   ·   Clients reçus : " + RunState.cartesJouees;
     }
 
-    private void OuvrirBonus()
-    {
-        List<BonusType> disponibles = new List<BonusType>();
-        foreach (BonusType bonus in System.Enum.GetValues(typeof(BonusType)))
-        {
-            if (!(ObjetsEtBonus.BonusUnique(bonus) && RunState.bonusPris.Contains(bonus)))
-            {
-                disponibles.Add(bonus);
-            }
-        }
-
-        List<BonusType> choix = new List<BonusType>();
-        while (choix.Count < 3 && disponibles.Count > 0)
-        {
-            int i = Random.Range(0, disponibles.Count);
-            choix.Add(disponibles[i]);
-            disponibles.RemoveAt(i);
-        }
-
-        ViderClient();
-        panneauBonus.Ouvrir(choix, AppliquerBonus);
-    }
-
-    private void AppliquerBonus(BonusType bonus)
-    {
-        RunState.bonusPris.Add(bonus);
-
-        switch (bonus)
-        {
-            case BonusType.BonneEtoile:
-                RunState.bonneEtoile = true;
-                break;
-            case BonusType.OeilArmee:
-                RunState.oeil[(int)Jauge.Armee] = true;
-                break;
-            case BonusType.OeilReligion:
-                RunState.oeil[(int)Jauge.Religion] = true;
-                break;
-            case BonusType.OeilPeuple:
-                RunState.oeil[(int)Jauge.Peuple] = true;
-                break;
-            case BonusType.Salaire:
-                RunState.salaireBonus += 3;
-                break;
-            case BonusType.Negociatrice:
-                RunState.multiplicateurBourses += 0.15f;
-                break;
-            case BonusType.Repit:
-                Repit();
-                break;
-        }
-
-        RafraichirAffichage();
-        ProchaineEtape();
-    }
-
-    private void Repit()
-    {
-        int ecartA = Mathf.Abs(RunState.armee - valeurDepart);
-        int ecartR = Mathf.Abs(RunState.religion - valeurDepart);
-        int ecartP = Mathf.Abs(RunState.peuple - valeurDepart);
-
-        if (ecartA >= ecartR && ecartA >= ecartP)
-        {
-            RunState.armee = VersLeMilieu(RunState.armee);
-        }
-        else if (ecartR >= ecartP)
-        {
-            RunState.religion = VersLeMilieu(RunState.religion);
-        }
-        else
-        {
-            RunState.peuple = VersLeMilieu(RunState.peuple);
-        }
-    }
-
-    private int VersLeMilieu(int valeur)
-    {
-        if (valeur > valeurDepart)
-        {
-            return Mathf.Max(valeurDepart, valeur - 30);
-        }
-
-        return Mathf.Min(valeurDepart, valeur + 30);
-    }
-
     public void UtiliserObjet(int emplacementIndex)
     {
         if (emplacementIndex >= RunState.objets.Count || !clientPresent || cristalActif)
@@ -658,3 +557,4 @@ public class CartomancienneGame : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
+

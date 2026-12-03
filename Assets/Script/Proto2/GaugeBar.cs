@@ -29,6 +29,11 @@ public class GaugeBar : MonoBehaviour
 
     public void MontrerApercu(int variation, bool montrerSigne)
     {
+        MontrerApercu(variation, montrerSigne, false);
+    }
+
+    public void MontrerApercu(int variation, bool montrerSigne, bool montrerChiffre)
+    {
         if (variation == 0)
         {
             CacherApercu();
@@ -46,8 +51,9 @@ public class GaugeBar : MonoBehaviour
 
         if (signeApercu != null)
         {
-            signeApercu.gameObject.SetActive(montrerSigne);
-            signeApercu.text = variation > 0 ? "+" : "−";
+            signeApercu.gameObject.SetActive(montrerSigne || montrerChiffre);
+            string signe = variation > 0 ? "+" : "−";
+            signeApercu.text = montrerChiffre ? signe + ampleur : signe;
         }
     }
 
@@ -64,3 +70,4 @@ public class GaugeBar : MonoBehaviour
         }
     }
 }
+
