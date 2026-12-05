@@ -22,9 +22,9 @@ public static class ObjetsEtBonus
     {
         switch (objet)
         {
-            case ObjetType.BouleDeCristal: return "Boule de cristal";
-            case ObjetType.TarotComplet: return "Tarot complet";
-            default: return "Courtier";
+            case ObjetType.BouleDeCristal: return "Bague de cristal";
+            case ObjetType.TarotComplet: return "Bague du tarot complet";
+            default: return "Bague du courtier";
         }
     }
 
@@ -74,3 +74,4 @@ public static class ObjetsEtBonus
             || bonus == BonusType.OeilPeuple;
     }
 }
+

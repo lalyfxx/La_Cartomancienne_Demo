@@ -246,9 +246,9 @@ public class CartomancienneGame : MonoBehaviour
             p += questionActuelle.potDeVin.malusPeuple;
         }
 
-        jaugeArmee.MontrerApercu(a, true, cristalActif || RunState.oeil[(int)Jauge.Armee]);
-        jaugeReligion.MontrerApercu(re, true, cristalActif || RunState.oeil[(int)Jauge.Religion]);
-        jaugePeuple.MontrerApercu(p, true, cristalActif || RunState.oeil[(int)Jauge.Peuple]);
+        jaugeArmee.MontrerApercu(a, cristalActif || RunState.oeil[(int)Jauge.Armee], false);
+        jaugeReligion.MontrerApercu(re, cristalActif || RunState.oeil[(int)Jauge.Religion], false);
+        jaugePeuple.MontrerApercu(p, cristalActif || RunState.oeil[(int)Jauge.Peuple], false);
 
         string texte = "<b>" + GameDatabase.NomsCartes[index] + "</b> · " + r.texte;
         if (estBourse)
